@@ -8,7 +8,7 @@ export default async function RoomPage({
   const { roomid } = await params;
 
   return (
-    <div className="flex flex-col justify-center items-center  bg-linear-to-br to-[#223157] from-[#223157] h-screen max-h-full  w-full">
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-bg">
       <Rompage roomid={roomid} />
     </div>
   );

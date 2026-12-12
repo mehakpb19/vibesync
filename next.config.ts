@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   reactStrictMode: false,
   experimental: {
+    agentUpgrade: "security",
     agentFeedback: true,
     serverActions: {
       allowedOrigins: [

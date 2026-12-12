@@ -95,6 +95,7 @@ export default function PersonalYouTubePlayer({
       playerVars: {
         autoplay: 0,
         controls: 1,
+        rel: 0,
         modestbranding: 1,
         iv_load_policy: 3,
         cc_load_policy: 0,
@@ -285,15 +286,27 @@ export default function PersonalYouTubePlayer({
   // 16:9 padding trick keeps the box from collapsing to 0 height
   if (!videoId) {
     return (
-      <div className="w-full max-w-2xl mx-auto">
-        <div className="relative w-full pt-[56.25%] bg-black rounded-xl md:rounded-2xl shadow-lg" />
+      <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-surface-1 shadow-elevated">
+        <div className="absolute inset-2 flex items-center justify-center rounded-card border border-border bg-surface-2">
+          <div className="text-center">
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-border bg-surface-1">
+              <span className="h-2.5 w-2.5 rounded-full bg-text-muted" />
+            </div>
+            <p className="text-sm font-medium text-text-secondary">Choose a track to begin</p>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full max-w-2xl mx-auto">
-      <div className="relative w-full pt-[56.25%] bg-black overflow-hidden rounded-xl md:rounded-2xl shadow-lg">
+    <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-surface-1 shadow-elevated">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 scale-125 bg-cover bg-center blur-[60px] opacity-[0.35]"
+        style={{ backgroundImage: `url(https://i.ytimg.com/vi/${videoId}/hqdefault.jpg)` }}
+      />
+      <div className="absolute inset-2 overflow-hidden rounded-xl bg-surface-2">
         <YouTube
           videoId={videoId}
           opts={opts}
@@ -307,7 +320,7 @@ export default function PersonalYouTubePlayer({
           <button
             type="button"
             onClick={handleTap}
-            className="absolute inset-0 z-10 flex items-center justify-center bg-black/60 text-base font-medium text-white"
+            className="absolute inset-0 z-10 flex items-center justify-center bg-bg/80 text-base font-medium text-text-primary"
           >
             Tap to sync playback
           </button>

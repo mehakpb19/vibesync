@@ -1,9 +1,9 @@
 "use client";
 export default function UserCounter({usercount}:{usercount:number}) {
   return (
-    <div className="bg-amber-600 text-black font-semibold h-4 pl-4 pr-1 rounded-2xl flex  items-center relative text-[10px]">
-      <span className="h-2 w-2 left-1 rounded-full absolute bg-green-500"></span>
-      {usercount} Acitve
+    <div className="flex min-h-8 items-center gap-2 rounded-full border border-border bg-surface-1 px-3 text-sm font-medium text-text-primary">
+      <span className="h-2 w-2 animate-[status-pulse_2s_ease-in-out_infinite] rounded-full bg-accent" />
+      <span>{usercount} {usercount === 1 ? "listener" : "listeners"} active</span>
     </div>
   );
 }

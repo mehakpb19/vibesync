@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { IoIosSend } from "react-icons/io";
+import { IoChatbubbleEllipsesOutline } from "react-icons/io5";
 import { Getmsg, Postmsg } from "../Actions/ChatAction";
 
 interface Message {
@@ -33,17 +34,17 @@ export default function Chat({ roomId }: { roomId: string }) {
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden">
-      <div className="flex-1 overflow-y-auto gap-3 flex flex-col w-full px-3 py-2 [&::-webkit-scrollbar]:w-0">
+      <div className="flex w-full flex-1 flex-col gap-3 overflow-y-auto px-3 py-2">
         {dataObject &&
           Object.entries(dataObject).map(([key, value]) => {
             const isOwnMessage = value.sender === user;
             return (
               <div
                 key={key}
-                className={`relative rounded-3xl w-fit max-w-[75%] break-words h-fit px-3 py-1.5 text-white ${
+                className={`relative h-fit w-fit max-w-[78%] break-words rounded-2xl px-3 py-2 text-sm leading-relaxed ${
                   isOwnMessage
-                    ? "self-end bg-linear-to-r from-[#1a51b8] via-[#22417c] to-[#276394]"
-                    : "self-start bg-[#2A3B5C]"
+                    ? "self-end rounded-br-md bg-surface-2 text-text-primary"
+                    : "self-start rounded-bl-md border border-border bg-surface-2 text-text-primary"
                 }`}
               >
                 {value.msg}
@@ -51,12 +52,22 @@ export default function Chat({ roomId }: { roomId: string }) {
             );
           })}
 
+        {(!dataObject || Object.keys(dataObject).length === 0) && (
+          <div className="flex flex-1 flex-col items-center justify-center px-5 text-center">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-card border border-border bg-surface-2 text-text-secondary">
+              <IoChatbubbleEllipsesOutline size={19} />
+            </div>
+            <h2 className="text-xl font-semibold text-text-primary">Start the conversation</h2>
+            <p className="mt-2 text-sm text-text-secondary">Say hello to everyone in the room.</p>
+          </div>
+        )}
+
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="h-10 flex bottom-0 relative">
+      <div className="relative flex h-16 shrink-0 border-t border-border bg-surface-1 p-2">
         <input
-          className="w-full border bg-[#1D2A40] h-full pr-22 rounded-2xl border-gray-400 p-3 text-white outline-none"
+          className="h-12 w-full rounded-control border border-border-strong bg-surface-2 pr-20 pl-3 text-base text-text-primary outline-none placeholder:text-text-secondary"
           type="text"
           value={input}
           placeholder="Send a message..."
@@ -67,7 +78,7 @@ export default function Chat({ roomId }: { roomId: string }) {
         />
         <button
           onClick={handleSend}
-          className="flex absolute right-0 hover:scale-105 active:scale-110 duration-200 outline-none px-3 gap-1 transition-transform h-full items-center bg-cyan-500 rounded-2xl"
+          className="absolute right-2 bottom-2 flex h-12 items-center gap-1 rounded-control bg-primary px-3 text-sm font-semibold text-primary-fg hover:bg-primary-hover"
         >
           <IoIosSend size={20} />
           Send

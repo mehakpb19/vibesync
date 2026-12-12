@@ -1,73 +1,67 @@
 "use client";
 import { CreateRoomAction } from "@/app/Actions/RoomAction";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
-export default function CreateRoombtn({join, roomId , text,user,setError}:{join:boolean, roomId:string, text:string,user:string,setError:(value: string)=>void}) {
+export default function CreateRoombtn({
+  join,
+  primary,
+  roomId,
+  text,
+  user,
+  setError,
+}: {
+  join: boolean;
+  primary: boolean;
+  roomId: string;
+  text: string;
+  user: string;
+  setError: (value: string) => void;
+}) {
   const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
   return (
     <button
     
   type="button"
-  onClick={async () => { 
-    if (join==false && !user ) {
-      setError("Enter User plz")
+  onClick={async () => {
+    if (isLoading) return;
+    if (!user) {
+      setError("Please enter your display name.")
       return
     }
-    if (join==true && !roomId){
-      setError("Enter RoomId plz")
+    if (join && !roomId){
+      setError("Please enter a room ID.")
       return
     }
+    setIsLoading(true);
+    try {
+      const directRoomId = join
+        ? await CreateRoomAction(roomId,user)
+        : await CreateRoomAction(uniqueIdGenerator(),user);
 
-    if (join==true && !user){
-      setError("Enter User plz")
-      return
-      
+      if (directRoomId == 'DONTGO') {
+        setError("That name is already in use in this room.")
+        return
+      }
+      router.push(`/${directRoomId}`);
+      localStorage.setItem('roomid',directRoomId);
+      localStorage.setItem('user',user);
+    } finally {
+      setIsLoading(false);
     }
-
-  const directRoomId = join 
-    ? await CreateRoomAction(roomId,user) 
-    : await CreateRoomAction(uniqueIdGenerator(),user); 
-
-    if (directRoomId == 'DONTGO') {
-      setError("User alredy exit in the room")
-      return
-    }
-  router.push(`/${directRoomId}`);
-  localStorage.setItem('roomid',directRoomId);
-  localStorage.setItem('user',user);
-
 }}
 
-  className="relative z-10 group border-none bg-transparent p-0 outline-none cursor-pointer font-mono font-light uppercase text-base"
+  disabled={isLoading}
+  aria-busy={isLoading}
+  className={`group flex min-h-11 w-full items-center justify-center gap-2 rounded-control border px-5 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-wait ${
+    primary
+      ? "border-primary bg-primary text-primary-fg hover:bg-primary-hover active:translate-y-px disabled:border-surface-2 disabled:bg-surface-2 disabled:text-text-secondary"
+      : "border-border bg-transparent text-text-primary hover:bg-surface-2 active:translate-y-px disabled:border-border disabled:bg-surface-1 disabled:text-text-secondary"
+  }`}
 >
-  {/* Shadow Layer */}
-  <span
-    className="absolute top-0 left-0 w-full h-full bg-black bg-opacity-25 rounded-lg transform translate-y-0.5 transition duration-[600ms] ease-[cubic-bezier(0.3,0.7,0.4,1)] group-hover:translate-y-1 group-hover:duration-[250ms] group-active:translate-y-px pointer-events-none"
-  ></span>
-
-  {/* Bottom Edge Layer */}
-  <span
-    className="absolute top-0 left-0 w-full h-full rounded-lg bg-gradient-to-l from-[hsl(217,33%,16%)] via-[hsl(217,33%,32%)] to-[hsl(217,33%,16%)] pointer-events-none"
-  ></span>
-
-  {/* Top Interactive Layer */}
-  <span
-    className="relative flex items-center justify-between py-3 px-6 text-lg text-white rounded-lg transform -translate-y-1 bg-gradient-to-r from-[#f27121] via-[#e94057] to-[#8a2387] gap-3 transition duration-[600ms] ease-[cubic-bezier(0.3,0.7,0.4,1)] group-hover:-translate-y-1.5 group-hover:duration-[250ms] group-active:-translate-y-0.5 brightness-100 group-hover:brightness-110"
-  >
-    <span className="select-none">{text}</span>
-
-    <svg
-      viewBox="0 0 20 20"
-      fill="currentColor"
-      className="w-5 h-5 ml-2 -mr-1 transition duration-[250ms] group-hover:translate-x-1"
-    >
-      <path
-        clipRule="evenodd"
-        d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
-        fillRule="evenodd"
-      ></path>
-    </svg>
-  </span>
+  <span>{isLoading ? (join ? "Joining room..." : "Creating room...") : text}</span>
+  {!isLoading && <span aria-hidden="true">→</span>}
 </button>
   );
 }
@@ -89,4 +83,3 @@ const uniqueIdGenerator = (() => {
     return `${timePart}${counterPart}`;
   };
 })();
-

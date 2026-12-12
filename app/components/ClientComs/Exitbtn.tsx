@@ -14,11 +14,10 @@ export default function Exitbtn() {
     <button
       onClick={handleExit}
       type="button"
-      className="relative z-10 py-1 px-1 group border-none bg-transparent p-0 outline-none cursor-pointer font-mono font-light"
+      className="min-h-11 rounded-control px-3 text-sm font-medium text-text-secondary hover:text-danger sm:px-4"
     >
-      <span className="relative flex items-center justify-between py-2 px-3 text-1xl text-white rounded-lg transform -translate-y-1 bg-gradient-to-r from-[#216af2] via-[#4097e9] to-[#23838a] gap-3 transition duration-[600ms] ease-[cubic-bezier(0.3,0.7,0.4,1)] group-hover:-translate-y-1.5 group-hover:duration-[250ms] group-active:-translate-y-0.5 brightness-100 group-hover:brightness-110">
-        <span className="select-none">Exit Room!</span>
-      </span>
+      <span className="hidden sm:inline">Exit room</span>
+      <span className="sm:hidden">Exit</span>
     </button>
   );
 }

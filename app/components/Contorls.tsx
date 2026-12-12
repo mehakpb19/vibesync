@@ -8,41 +8,35 @@ export default function Contorls({roomId}:{roomId:string}) {
   const [tab, setTab] = useState("Youtube");
 
   return (
-    <div className="h-90 flex flex-col overflow-clip bg-slate-800/80 md:w-100 w-full rounded-2xl">
-      {/* button */}
-      <div className=" relative w-full flex flex-wrap p-1 text-sm bg-[#0F172A] rounded-lg shadow-[0_0_0_1px_rgba(0,0,0,0.06)] box-border">
-        <label className="flex-1 text-center cursor-pointer">
-          <input
-            onClick={(e) => {
-              setTab("Youtube");
-            }}
-            type="radio"
-            name="radio"
-            defaultChecked
-            className="peer hidden"
-          />
-          <span className="flex items-center justify-center py-2 text-slate-400 peer-checked:text-slate-800/80 rounded-lg transition-all duration-300 ease-in-out peer-checked:bg-white peer-checked:font-semibold">
-            Youtube
-          </span>
-        </label>
-
-        <label className="flex-1 text-center cursor-pointer">
-          <input
-            onClick={(e) => {
-              setTab("Chat");
-            }}
-            type="radio"
-            name="radio"
-            className="peer hidden"
-          />
-          <span className="flex items-center justify-center py-2 text-slate-400 peer-checked:text-slate-800/80 rounded-lg transition-all duration-300 ease-in-out peer-checked:bg-white peer-checked:font-semibold">
-            Chat
-          </span>
-        </label>
+    <div className="flex h-[460px] min-h-0 w-full flex-col overflow-hidden rounded-card border border-border bg-surface-1 p-5 shadow-elevated lg:h-full">
+      <div className="mb-4 flex w-full rounded-control bg-surface-2 p-1" role="group" aria-label="Room panel">
+        <button
+          type="button"
+          aria-pressed={tab === "Youtube"}
+          onClick={() => setTab("Youtube")}
+          className={`min-h-11 flex-1 rounded-[10px] border text-sm font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
+            tab === "Youtube"
+              ? "border-border-strong bg-surface-1 text-text-primary"
+              : "border-transparent text-text-secondary hover:text-text-primary"
+          }`}
+        >
+          Search
+        </button>
+        <button
+          type="button"
+          aria-pressed={tab === "Chat"}
+          onClick={() => setTab("Chat")}
+          className={`min-h-11 flex-1 rounded-[10px] border text-sm font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg ${
+            tab === "Chat"
+              ? "border-border-strong bg-surface-1 text-text-primary"
+              : "border-transparent text-text-secondary hover:text-text-primary"
+          }`}
+        >
+          Chat
+        </button>
       </div>
 
-      {/* Content */}
-      <div className="min-h-0 grow ">
+      <div className="min-h-0 grow">
         {(tab == "Youtube" && <YtSearch roomId={roomId} />) ||
           (tab == "Chat" && <Chat roomId={roomId}/>)}
       </div>
