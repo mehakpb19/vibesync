@@ -6,50 +6,77 @@ export default function Login() {
   const [roomId, setRoomId] = useState("");
   const [user, setUser] = useState("");
   const [error, setError] = useState("");
-  
+  const canJoin = roomId.length > 0;
+
   return (
-    <div className=" p-6 rounded-2xl bg-[#2a395c] flex flex-col gap-5">
-      <div className="flex  flex-col">
+    <div className="flex flex-col gap-6 rounded-card border border-border bg-surface-1 p-6 shadow-elevated sm:p-8">
+      <div className="flex flex-col gap-2">
+        <label
+          className="text-xs font-semibold uppercase tracking-[0.08em] text-text-secondary"
+          htmlFor="room-id"
+        >
+          Room ID{" "}
+          <span className="normal-case tracking-normal">(optional)</span>
+        </label>
         <input
-          className="border outline-none focus:border-gray-200 border-gray-400 p-3 rounded-lg"
+          id="room-id"
+          className="h-12 w-full rounded-control border border-border-strong bg-surface-2 px-4 text-base text-text-primary outline-none placeholder:text-text-secondary"
           type="text"
-          placeholder="enter roomId"
+          placeholder="Paste a room ID to join"
           value={roomId}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             setRoomId(e.target.value);
+            if (error) setError("");
           }}
         />
-        <div className="text-red-500">
-          {error == "Enter RoomId plz" && error}
-        </div>
+        <p className="text-sm text-text-secondary">
+          Leave this blank to start a new room.
+        </p>
       </div>
-      <div className="flex flex-col gap-3">
+
+      <div className="flex flex-col gap-2">
+        <label
+          className="text-xs font-semibold uppercase tracking-[0.08em] text-text-secondary"
+          htmlFor="display-name"
+        >
+          Display name
+        </label>
         <input
-          className=" outline-none border focus:border-gray-200 border-gray-400 p-3 rounded-lg"
+          id="display-name"
+          className="h-12 w-full rounded-control border border-border-strong bg-surface-2 px-4 text-base text-text-primary outline-none placeholder:text-text-secondary"
           type="text"
-          placeholder="enter username"
+          placeholder="What should we call you?"
           value={user}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             setUser(e.target.value);
+            if (error) setError("");
           }}
         />
+        {error && (
+          <p className="text-sm font-medium text-text-secondary" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
 
-        <div className="text-red-500">
-          {error == "Enter User plz" && error}
-          {error == "User alredy exit in the room" && error}
-        </div>
-
+      <div className="grid gap-3 pt-1">
         <CreateRoombtn
-          join={true}
-          text={"Join Room"}
+          join={canJoin}
+          primary={true}
+          text={canJoin ? "Join room" : "Create room"}
           roomId={roomId}
           user={user}
           setError={setError}
         />
-
+        <div className="flex items-center gap-3 text-xs font-medium uppercase tracking-[0.08em] text-text-secondary">
+          <span className="h-px flex-1 bg-border" />
+          or
+          <span className="h-px flex-1 bg-border" />
+        </div>
         <CreateRoombtn
-          join={false}
-          text={"Create Room"}
+          join={!canJoin}
+          primary={false}
+          text={canJoin ? "Create room instead" : "Join room"}
           roomId={roomId}
           user={user}
           setError={setError}
