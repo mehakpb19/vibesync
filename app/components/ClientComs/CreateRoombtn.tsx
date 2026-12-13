@@ -38,13 +38,13 @@ export default function CreateRoombtn({join, roomId , text,user,setError}:{join:
 
 }}
 
-  className="relative z-10 group h-12 w-full border-none bg-transparent p-0 outline-none cursor-pointer"
+  className="group relative z-10 h-11 w-full cursor-pointer border-none bg-transparent p-0 outline-none"
 >
   <span
-    className={`relative flex h-12 w-full items-center justify-center rounded-lg px-5 text-sm font-semibold transition duration-200 ${
+    className={`relative flex h-11 w-full items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition duration-200 sm:text-sm ${
       join
-        ? "border border-[#78baff]/60 bg-[linear-gradient(135deg,#b4d7ff,#62a7ef)] text-[#07101d] shadow-[0_12px_30px_rgba(74,151,226,0.24),inset_0_1px_0_rgba(255,255,255,0.65)] hover:brightness-110"
-        : "border border-[#72b8ff]/20 bg-[#111827] text-[#b9d7ff] hover:border-[#72b8ff]/45 hover:bg-[#17243a]"
+        ? "border border-white/10 bg-[#171f31] text-[#dce7f5] hover:border-[#72b8ff]/35 hover:bg-[#202b3b]"
+        : "border border-white/20 bg-[#F3F7F5] text-[#090D0C] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:bg-white"
     }`}
   >
     <span className="select-none">{text}</span>
@@ -52,7 +52,8 @@ export default function CreateRoombtn({join, roomId , text,user,setError}:{join:
     <svg
       viewBox="0 0 20 20"
       fill="currentColor"
-      className="w-5 h-5 ml-2 -mr-1 transition duration-[250ms] group-hover:translate-x-1"
+      className="h-4 w-4 shrink-0 transition duration-[250ms] group-hover:translate-x-0.5"
+      aria-hidden="true"
     >
       <path
         clipRule="evenodd"

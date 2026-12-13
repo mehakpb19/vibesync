@@ -80,7 +80,7 @@ export default function Rompage({ roomid }: { roomid: string }) {
     localStorage.clear();
     return null;
   }
-  const usercount = dataObject.Users?.length ?? 0;
+  const usercount = Array.isArray(dataObject.Users) ? dataObject.Users.length : 0;
   return (
     <div className="relative h-full w-full flex flex-col overflow-hidden">
       <ToastContainer
@@ -96,7 +96,7 @@ export default function Rompage({ roomid }: { roomid: string }) {
         theme="dark"
         transition={Zoom}
       />
-      <div className="z-20 flex h-[76px] shrink-0 items-center justify-between border-b border-[#c7d7ec]/8 bg-[#101722]/95 px-4 md:px-7 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+      <div className="z-20 flex h-[76px] shrink-0 items-center justify-between border-b border-[#c7d7ec]/8 bg-[#101722]/95 px-4 shadow-[0_8px_30px_rgba(0,0,0,0.12)] md:px-7">
         <div className="flex items-center gap-3">
           <div className="relative grid h-10 w-10 place-items-center rounded-[12px] border border-[#72b8ff]/20 bg-[#151d2c] shadow-[0_0_22px_rgba(74,151,226,0.10),inset_0_1px_0_rgba(255,255,255,0.08)]">
             <span className="h-5 w-5 rounded-full border border-[#72b8ff]/75" />
@@ -110,29 +110,39 @@ export default function Rompage({ roomid }: { roomid: string }) {
 
         <div className="flex h-full items-center gap-2 md:gap-3">
           <button
+            type="button"
+            title="Copy room code"
+            aria-label={`Copy room code ${roomid}`}
             onClick={async () => {
               await navigator.clipboard.writeText(roomid);
-              toast.success("RoomId copyed!!");
+              toast.success("Room code copied");
             }}
-            className="flex h-10 items-center rounded-lg border border-[#72b8ff]/25 bg-[#72b8ff]/10 px-3 text-xs font-semibold text-[#abd1ff] transition hover:border-[#72b8ff]/50 hover:bg-[#72b8ff]/18 md:px-4"
+            className="flex h-10 items-center gap-2 rounded-lg border border-[#72b8ff]/25 bg-[#72b8ff]/10 px-3 text-xs font-semibold text-[#abd1ff] transition hover:border-[#72b8ff]/50 hover:bg-[#72b8ff]/18 md:px-4"
           >
-            Copy ID
+            <FaRegCopy />
+            <span>Copy ID</span>
           </button>
           <Exitbtn />
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto bg-[radial-gradient(circle_at_25%_20%,rgba(199,164,91,0.06),transparent_28%),radial-gradient(circle_at_82%_75%,rgba(91,108,128,0.11),transparent_28%)]">
-        <div className="mx-auto flex min-h-full max-w-[1180px] flex-col items-center justify-center gap-4 p-3 md:flex-row md:gap-5 md:p-6">
-          <YouTubePlayer
-            roomid={roomid}
-            videoId={dataObject.videoId}
-            startTime={dataObject.timestamp}
-            isPlaying={dataObject.isPlaying}
-          />
-          <Contorls roomId={roomid} />
+      <main className="min-h-0 flex-1 overflow-y-auto bg-[radial-gradient(circle_at_25%_20%,rgba(199,164,91,0.06),transparent_28%),radial-gradient(circle_at_82%_75%,rgba(91,108,128,0.11),transparent_28%)]">
+        <div className="mx-auto w-full max-w-[1440px] px-4 md:px-6 lg:h-full lg:pt-3">
+          <div className="grid min-h-full grid-cols-1 gap-4 py-4 lg:h-[calc(100vh-88px)] lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-5 lg:py-0">
+            <section className="flex min-w-0 flex-col justify-center">
+              <YouTubePlayer
+                roomid={roomid}
+                videoId={dataObject.videoId}
+                startTime={dataObject.timestamp}
+                isPlaying={dataObject.isPlaying}
+              />
+            </section>
+            <aside className="min-w-0">
+              <Contorls roomId={roomid} />
+            </aside>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

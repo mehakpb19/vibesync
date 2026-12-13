@@ -14,9 +14,9 @@ export default function Exitbtn() {
     <button
       onClick={handleExit}
       type="button"
-      className="group border-none bg-transparent p-0 outline-none cursor-pointer"
+      className="group cursor-pointer border-none bg-transparent p-0 outline-none"
     >
-      <span className="flex h-10 items-center rounded-lg border border-[#c7d7ec]/10 px-3 text-xs font-semibold text-[#aeb9ca] transition group-hover:border-[#d78f86]/30 group-hover:bg-[#d78f86]/10 group-hover:text-[#e6b2aa]">
+      <span className="flex h-10 items-center rounded-lg border border-[#d78f86]/60 bg-[#451d22] px-3 text-xs font-semibold text-[#ffe1e2] transition group-hover:border-[#da747a] group-hover:bg-[#b64f55] group-hover:text-white">
         <span className="select-none">Exit Room!</span>
       </span>
     </button>
