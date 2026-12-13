@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Vibesync",
-  description: "Test Project",
+  description: "A calm shared listening room.",
 };
 
 export default function RootLayout({
