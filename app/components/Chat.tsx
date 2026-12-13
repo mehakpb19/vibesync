@@ -40,10 +40,10 @@ export default function Chat({ roomId }: { roomId: string }) {
             return (
               <div
                 key={key}
-                className={`relative rounded-3xl w-fit max-w-[75%] break-words h-fit px-3 py-1.5 text-white ${
+                className={`relative w-fit max-w-[75%] break-words px-3.5 py-2 text-sm leading-relaxed ${
                   isOwnMessage
-                    ? "self-end bg-linear-to-r from-[#1a51b8] via-[#22417c] to-[#276394]"
-                    : "self-start bg-[#2A3B5C]"
+                    ? "self-end rounded-2xl rounded-br-md border border-[#72b8ff]/20 bg-[#72b8ff]/14 text-[#e5effa]"
+                    : "self-start rounded-2xl rounded-bl-md border border-white/7 bg-[#1a1b22] text-[#d9d7cf]"
                 }`}
               >
                 {value.msg}
@@ -54,9 +54,9 @@ export default function Chat({ roomId }: { roomId: string }) {
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="h-10 flex bottom-0 relative">
+      <div className="relative flex h-12 border-t border-white/7 px-2 pb-2 pt-2">
         <input
-          className="w-full border bg-[#1D2A40] h-full pr-22 rounded-2xl border-gray-400 p-3 text-white outline-none"
+          className="h-10 w-full rounded-xl border border-white/8 bg-[#090d16] pr-20 pl-3 text-sm text-[#f7f4ec] outline-none placeholder:text-[#62636b] focus:border-[#72b8ff]/50"
           type="text"
           value={input}
           placeholder="Send a message..."
@@ -67,7 +67,7 @@ export default function Chat({ roomId }: { roomId: string }) {
         />
         <button
           onClick={handleSend}
-          className="flex absolute right-0 hover:scale-105 active:scale-110 duration-200 outline-none px-3 gap-1 transition-transform h-full items-center bg-cyan-500 rounded-2xl"
+          className="absolute right-2 top-2 flex h-10 items-center gap-1 rounded-xl border border-[#78baff]/50 bg-[#72b8ff] px-3 text-sm font-semibold text-[#07101d] transition hover:bg-[#a8ceff]"
         >
           <IoIosSend size={20} />
           Send

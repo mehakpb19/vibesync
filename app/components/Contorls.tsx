@@ -8,9 +8,9 @@ export default function Contorls({roomId}:{roomId:string}) {
   const [tab, setTab] = useState("Youtube");
 
   return (
-    <div className="h-90 flex flex-col overflow-clip bg-slate-800/80 md:w-100 w-full rounded-2xl">
+    <div className="flex h-[360px] w-full flex-col overflow-hidden rounded-2xl border border-[#c7d7ec]/8 bg-[#111827]/95 shadow-[0_20px_50px_rgba(0,0,0,0.32)] md:h-[360px] md:w-[390px]">
       {/* button */}
-      <div className=" relative w-full flex flex-wrap p-1 text-sm bg-[#0F172A] rounded-lg shadow-[0_0_0_1px_rgba(0,0,0,0.06)] box-border">
+      <div className="relative flex w-full flex-wrap border-b border-[#c7d7ec]/8 bg-[#0c1220] p-1 text-sm">
         <label className="flex-1 text-center cursor-pointer">
           <input
             onClick={(e) => {
@@ -21,7 +21,7 @@ export default function Contorls({roomId}:{roomId:string}) {
             defaultChecked
             className="peer hidden"
           />
-          <span className="flex items-center justify-center py-2 text-slate-400 peer-checked:text-slate-800/80 rounded-lg transition-all duration-300 ease-in-out peer-checked:bg-white peer-checked:font-semibold">
+          <span className="flex items-center justify-center rounded-lg py-2.5 text-[#93a1b8] transition-all duration-300 peer-checked:bg-[#72b8ff]/12 peer-checked:text-[#abd1ff] peer-checked:font-semibold">
             Youtube
           </span>
         </label>
@@ -35,7 +35,7 @@ export default function Contorls({roomId}:{roomId:string}) {
             name="radio"
             className="peer hidden"
           />
-          <span className="flex items-center justify-center py-2 text-slate-400 peer-checked:text-slate-800/80 rounded-lg transition-all duration-300 ease-in-out peer-checked:bg-white peer-checked:font-semibold">
+          <span className="flex items-center justify-center rounded-lg py-2.5 text-[#93a1b8] transition-all duration-300 peer-checked:bg-[#72b8ff]/12 peer-checked:text-[#abd1ff] peer-checked:font-semibold">
             Chat
           </span>
         </label>

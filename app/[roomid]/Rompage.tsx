@@ -71,14 +71,18 @@ export default function Rompage({ roomid }: { roomid: string }) {
     };
   }, [roomid]);
 
-  if (!isMounted || loading) return <p>Loading...</p>;
+  if (!isMounted || loading) return (
+    <div className="grid h-screen w-full place-items-center bg-[#090f1b] text-sm tracking-[0.2em] text-[#93a1b8]">
+      SYNCING
+    </div>
+  );
   if (!dataObject) {
     localStorage.clear();
     return null;
   }
   const usercount = dataObject.Users?.length ?? 0;
   return (
-    <div className="h-full w-full flex justify-center flex-col">
+    <div className="relative h-full w-full flex flex-col overflow-hidden">
       <ToastContainer
         position="bottom-center"
         autoClose={2000}
@@ -92,30 +96,34 @@ export default function Rompage({ roomid }: { roomid: string }) {
         theme="dark"
         transition={Zoom}
       />
-      <div className=" px-3 justify-between flex h-21 bg-[linear-gradient(180deg,rgba(255,255,255,0)_-25%,rgba(20,33,55,0.84)_100%)] border-b border-cyan-200">
-        <div className="leading-0">
-          <h1 className="text-2xl md:text-4xl text-cyan-200 font-bold pt-2  ">VibeSync</h1>
-          <div className="flex items-center justify-between">
+      <div className="z-20 flex h-[76px] shrink-0 items-center justify-between border-b border-[#c7d7ec]/8 bg-[#101722]/95 px-4 md:px-7 shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+        <div className="flex items-center gap-3">
+          <div className="relative grid h-10 w-10 place-items-center rounded-[12px] border border-[#72b8ff]/20 bg-[#151d2c] shadow-[0_0_22px_rgba(74,151,226,0.10),inset_0_1px_0_rgba(255,255,255,0.08)]">
+            <span className="h-5 w-5 rounded-full border border-[#72b8ff]/75" />
+            <span className="absolute h-2 w-2 rounded-full bg-[#e8c66d] shadow-[0_0_10px_rgba(232,198,109,0.75)]" />
+          </div>
+          <div>
+            <h1 className="text-lg md:text-xl text-[#f3f6fb] font-semibold tracking-[-0.035em]">Vibe<span className="text-[#72b8ff]">Sync</span></h1>
             <UserCounter usercount={usercount} />
           </div>
         </div>
 
-        <div className="h-full flex items-center gap-4">
+        <div className="flex h-full items-center gap-2 md:gap-3">
           <button
             onClick={async () => {
               await navigator.clipboard.writeText(roomid);
               toast.success("RoomId copyed!!");
             }}
-            className="sm: p-2 bg-gradient-to-r active:-translate-y-0 hover:-translate-y-1.5 duration-500 to-[#216af2] via-[#4097e9] from-[#23838a] flex text-1xl items-center rounded-lg -translate-y-1 h-fit"
+            className="flex h-10 items-center rounded-lg border border-[#72b8ff]/25 bg-[#72b8ff]/10 px-3 text-xs font-semibold text-[#abd1ff] transition hover:border-[#72b8ff]/50 hover:bg-[#72b8ff]/18 md:px-4"
           >
-           Copy RoomId
+            Copy ID
           </button>
           <Exitbtn />
         </div>
       </div>
 
-      <div className="h-full w-full flex justify-center items-center gap-4 bg-[linear-gradient(180deg,rgba(20,33,55,0.84)_0%,rgba(255,255,255,0)_50%)]">
-        <div className="flex p-4 flex-col md:flex-row h-auto md:h-90 gap-6 md:gap-10 items-center justify-center w-full">
+      <div className="min-h-0 flex-1 overflow-y-auto bg-[radial-gradient(circle_at_25%_20%,rgba(199,164,91,0.06),transparent_28%),radial-gradient(circle_at_82%_75%,rgba(91,108,128,0.11),transparent_28%)]">
+        <div className="mx-auto flex min-h-full max-w-[1180px] flex-col items-center justify-center gap-4 p-3 md:flex-row md:gap-5 md:p-6">
           <YouTubePlayer
             roomid={roomid}
             videoId={dataObject.videoId}

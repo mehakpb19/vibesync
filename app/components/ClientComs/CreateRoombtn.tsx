@@ -38,21 +38,14 @@ export default function CreateRoombtn({join, roomId , text,user,setError}:{join:
 
 }}
 
-  className="relative z-10 group border-none bg-transparent p-0 outline-none cursor-pointer font-mono font-light uppercase text-base"
+  className="relative z-10 group h-12 w-full border-none bg-transparent p-0 outline-none cursor-pointer"
 >
-  {/* Shadow Layer */}
   <span
-    className="absolute top-0 left-0 w-full h-full bg-black bg-opacity-25 rounded-lg transform translate-y-0.5 transition duration-[600ms] ease-[cubic-bezier(0.3,0.7,0.4,1)] group-hover:translate-y-1 group-hover:duration-[250ms] group-active:translate-y-px pointer-events-none"
-  ></span>
-
-  {/* Bottom Edge Layer */}
-  <span
-    className="absolute top-0 left-0 w-full h-full rounded-lg bg-gradient-to-l from-[hsl(217,33%,16%)] via-[hsl(217,33%,32%)] to-[hsl(217,33%,16%)] pointer-events-none"
-  ></span>
-
-  {/* Top Interactive Layer */}
-  <span
-    className="relative flex items-center justify-between py-3 px-6 text-lg text-white rounded-lg transform -translate-y-1 bg-gradient-to-r from-[#f27121] via-[#e94057] to-[#8a2387] gap-3 transition duration-[600ms] ease-[cubic-bezier(0.3,0.7,0.4,1)] group-hover:-translate-y-1.5 group-hover:duration-[250ms] group-active:-translate-y-0.5 brightness-100 group-hover:brightness-110"
+    className={`relative flex h-12 w-full items-center justify-center rounded-lg px-5 text-sm font-semibold transition duration-200 ${
+      join
+        ? "border border-[#78baff]/60 bg-[linear-gradient(135deg,#b4d7ff,#62a7ef)] text-[#07101d] shadow-[0_12px_30px_rgba(74,151,226,0.24),inset_0_1px_0_rgba(255,255,255,0.65)] hover:brightness-110"
+        : "border border-[#72b8ff]/20 bg-[#111827] text-[#b9d7ff] hover:border-[#72b8ff]/45 hover:bg-[#17243a]"
+    }`}
   >
     <span className="select-none">{text}</span>
 

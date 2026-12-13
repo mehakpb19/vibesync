@@ -50,7 +50,7 @@ export default function YtSearch({ roomId }: { roomId: string }) {
       <div className="flex px-2 pt-2">
         <div className="relative w-full">
           <input
-            className="border w-full h-10  text-lg border-gray-400 rounded-lg outline-0  pl-10"
+            className="h-11 w-full rounded-xl border border-[#c7d7ec]/8 bg-[#090d16] pl-10 pr-3 text-sm text-[#eef2f8] outline-none placeholder:text-[#73829a] focus:border-[#72b8ff]/50"
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -62,7 +62,7 @@ export default function YtSearch({ roomId }: { roomId: string }) {
         </div>
       </div>
       <div
-        className="h-90 overflow-y-auto p-2 [&::-webkit-scrollbar]:w-0 items-center flex flex-col"
+        className="min-h-0 grow overflow-y-auto p-2 [&::-webkit-scrollbar]:w-0 items-center flex flex-col"
         onScroll={handleScroll}
       >
         {result.map((e:any, i:any) => (
@@ -70,7 +70,7 @@ export default function YtSearch({ roomId }: { roomId: string }) {
             onClick={() => {
               UpdatePlay(roomId, e.id);
             }}
-            className="active:scale-99 hover:-translate-y-0.5 hover:scale-102 w-full rounded-2xl  transition-transform duration-100 flex h-20 bg-[#191d29de] my-2 "
+            className="my-1.5 flex h-20 w-full rounded-xl border border-[#c7d7ec]/6 bg-[#171f31] transition duration-150 hover:border-[#b89a55]/25 hover:bg-[#1b263b]"
             key={i}
           >
             <div className="h-full w-50">
