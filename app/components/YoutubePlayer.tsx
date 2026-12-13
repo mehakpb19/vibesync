@@ -286,21 +286,21 @@ export default function PersonalYouTubePlayer({
   // 16:9 padding trick keeps the box from collapsing to 0 height
   if (!videoId) {
     return (
-      <div className="w-full min-w-0">
-        <div className="relative w-full pt-[56.25%] bg-[#111217] rounded-2xl border border-white/8 shadow-[0_25px_70px_rgba(0,0,0,0.38)]" />
+      <div className="flex h-full w-full items-center justify-center">
+        <div className="relative aspect-video w-full max-w-full rounded-xl bg-[#080C14]" />
       </div>
     );
   }
 
   return (
-    <div className="w-full min-w-0">
-      <div className="relative w-full pt-[56.25%] overflow-hidden rounded-2xl border border-white/8 bg-black shadow-[0_25px_70px_rgba(0,0,0,0.38)]">
+    <div className="flex h-full w-full items-center justify-center">
+      <div className="relative aspect-video w-full max-w-full overflow-hidden rounded-xl bg-[#080C14]">
         <YouTube
           videoId={videoId}
           opts={opts}
           onReady={onReady}
           onStateChange={onStateChange}
-          className="absolute top-0 left-0 w-full h-full"
+          className="absolute inset-0 h-full w-full"
           iframeClassName="w-full h-full border-0"
         />
 

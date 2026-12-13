@@ -1,8 +1,8 @@
 "use client";
 export default function UserCounter({usercount}:{usercount:number}) {
   return (
-    <div className="relative mt-1 flex h-5 items-center rounded-full border border-[#c7d7ec]/10 bg-[#171f31] pl-4 pr-2 text-[10px] font-medium text-[#d5deeb]">
-      <span className="absolute left-1 h-1.5 w-1.5 rounded-full bg-[#62b49a]"></span>
+    <div className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.04] px-2 py-1 text-[10px] font-medium text-slate-300 sm:gap-2 sm:px-2.5 sm:text-xs">
+      <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]" />
       {usercount} active
     </div>
   );
