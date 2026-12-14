@@ -13,7 +13,6 @@ export interface RoomData {
   lastUpdated?: number;
   version?: number;
   updatedBy?: string;
-  Users?: string[];
   presence?: Record<string, unknown>;
 }
 

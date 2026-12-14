@@ -4,100 +4,53 @@ import {
   ref,
   set,
   get,
-  runTransaction,
   serverTimestamp,
-  type DatabaseReference,
 } from "firebase/database";
 import db from "./FirebaseLib";
 
-async function setRoomValue(
-  roomData: object,
-  roomref: DatabaseReference,
-): Promise<void> {
-  await set(roomref, roomData);
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function hasActiveUser(presence: unknown, user: string): boolean {
+  if (!isRecord(presence)) return false;
+
+  return Object.values(presence).some(
+    (entry) => isRecord(entry) && entry.user === user,
+  );
 }
 
 export async function CreateRoomAction(
   roomId: string,
   user: string,
 ): Promise<string> {
+  const normalizedUser = user.trim();
+  if (!normalizedUser) {
+    throw new Error("A display name is required.");
+  }
+
   let newid = roomId;
   const roomRef = ref(db, `rooms/${roomId}`);
   try {
     const snapshot = await get(roomRef);
     if (snapshot.exists()) {
       const val = snapshot.val();
-      const existingUsers: string[] = val.Users || val.users || [];
-      if (existingUsers.includes(user)) {
+      if (isRecord(val) && hasActiveUser(val.presence, normalizedUser)) {
         newid = "DONTGO";
       }
     } else {
-      await setRoomValue(
-        {
-          videoId: "ANkxRGvl1VY",
-          isPlaying: true,
-          timestamp: 0,
-          lastUpdated: serverTimestamp(),
-          version: 1,
-          updatedBy: "init",
-          Users: [user],
-        },
-        roomRef,
-      );
+      await set(roomRef, {
+        videoId: "ANkxRGvl1VY",
+        isPlaying: true,
+        timestamp: 0,
+        lastUpdated: serverTimestamp(),
+        version: 1,
+        updatedBy: "init",
+      });
     }
   } catch (error) {
-    console.error(error);
+    console.error("Failed to check room presence:", error);
+    throw error;
   }
   return newid;
-}
-
-export async function adduser(roomId: string, user: string) {
-  const normalizedUser = user.trim();
-  if (!normalizedUser) return;
-
-  const roomRef = ref(db, `rooms/${roomId}`);
-  try {
-    await runTransaction(roomRef, (currentData: unknown) => {
-      if (typeof currentData !== "object" || currentData === null) {
-        return;
-      }
-
-      const currentRoom = currentData as Record<string, unknown>;
-      const users = Array.isArray(currentRoom.Users)
-        ? currentRoom.Users.filter(
-            (existingUser): existingUser is string =>
-              typeof existingUser === "string",
-          )
-        : [];
-      if (users.includes(normalizedUser)) return currentRoom;
-
-      return {
-        ...currentRoom,
-        Users: [...users, normalizedUser],
-      };
-    });
-  } catch (error) {
-    console.error("Failed to add user to room:", error);
-    throw error;
-  }
-}
-
-export async function removeUser(roomId: string, user: string) {
-  const roomRef = ref(db, `rooms/${roomId}`);
-  try {
-    await runTransaction(roomRef, (currentData: unknown) => {
-      if (typeof currentData === "object" && currentData !== null) {
-        const currentRoom = currentData as Record<string, unknown>;
-        const users = Array.isArray(currentRoom.Users) ? currentRoom.Users : [];
-        return {
-          ...currentRoom,
-          Users: users.filter((existingUser) => existingUser !== user),
-        };
-      }
-      return currentData;
-    });
-  } catch (error) {
-    console.error("Failed to remove user securely:", error);
-    throw error;
-  }
 }

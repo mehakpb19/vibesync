@@ -11,7 +11,6 @@ const sectionTitleClassName =
 
 export default function Login() {
   const [createUser, setCreateUser] = useState("");
-  const [joinUser, setJoinUser] = useState("");
   const [roomId, setRoomId] = useState("");
   const [createError, setCreateError] = useState("");
   const [joinError, setJoinError] = useState("");
@@ -54,7 +53,7 @@ export default function Login() {
             />
           </div>
           <div className="min-h-4 pt-1 text-xs text-[#d78f86]">
-            {createError === "Enter User plz" && createError}
+            {createError}
           </div>
           <div className="mt-4 space-y-2 rounded-xl border border-white/[0.05] bg-white/[0.02] p-3.5">
             <p className="flex items-center gap-2 text-xs text-slate-400">
@@ -148,13 +147,15 @@ export default function Login() {
               className={inputClassName}
               type="text"
               placeholder="Enter your name"
-              value={joinUser}
-              onChange={(event) => setJoinUser(event.target.value)}
+              value={createUser}
+              onChange={(event) => setCreateUser(event.target.value)}
             />
           </div>
           <div className="min-h-4 pt-1 text-xs text-[#d78f86]">
             {joinError === "Enter User plz" && joinError}
-            {joinError === "User alredy exit in the room" && joinError}
+            {joinError !== "Enter RoomId plz" &&
+              joinError !== "Enter User plz" &&
+              joinError}
           </div>
         </div>
         <div>
@@ -162,7 +163,7 @@ export default function Login() {
             join={true}
             text="Join Room"
             roomId={roomId}
-            user={joinUser}
+            user={createUser}
             setError={setJoinError}
           />
         </div>

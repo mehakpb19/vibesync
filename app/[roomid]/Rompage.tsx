@@ -5,7 +5,6 @@ import YouTubePlayer from "@/app/components/YoutubePlayer";
 import useRealtimeData from "@/app/Actions/RealtimedataAction";
 import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
-import { adduser } from "../Actions/RoomAction";
 import { getPlaybackClientId } from "../Actions/PlayerSyncClient";
 import { registerRoomPresence } from "../Actions/RoomPresenceClient";
 import Exitbtn from "@/app/components/ClientComs/Exitbtn";
@@ -58,10 +57,6 @@ export default function Rompage({ roomid }: { roomid: string }) {
     }
     localStorage.setItem("roomid", roomid);
 
-    void adduser(roomid, user).catch((error: unknown) => {
-      console.error("Failed to add room member:", error);
-    });
-
     return registerRoomPresence(roomid, getPlaybackClientId(), user);
   }, [hasRoom, isMounted, loading, roomid]);
 
@@ -82,9 +77,7 @@ export default function Rompage({ roomid }: { roomid: string }) {
   const usercount =
     typeof presence === "object" && presence !== null && !Array.isArray(presence)
       ? Object.keys(presence).length
-      : Array.isArray(dataObject.Users)
-        ? dataObject.Users.length
-        : 0;
+      : 0;
   const videoId =
     typeof dataObject.videoId === "string" ? dataObject.videoId : "";
   const timestamp =
