@@ -1,9 +1,19 @@
 "use server";
 
-import { ref, set, get, runTransaction, update } from "firebase/database";
+import {
+  ref,
+  set,
+  get,
+  runTransaction,
+  serverTimestamp,
+  type DatabaseReference,
+} from "firebase/database";
 import db from "./FirebaseLib";
 
-async function setRoomValue(roomData: object, roomref: any): Promise<void> {
+async function setRoomValue(
+  roomData: object,
+  roomref: DatabaseReference,
+): Promise<void> {
   await set(roomref, roomData);
 }
 
@@ -27,7 +37,9 @@ export async function CreateRoomAction(
           videoId: "ANkxRGvl1VY",
           isPlaying: true,
           timestamp: 0,
-          lastUpdated: Date.now(),
+          lastUpdated: serverTimestamp(),
+          version: 1,
+          updatedBy: "init",
           Users: [user],
         },
         roomRef,
@@ -40,17 +52,30 @@ export async function CreateRoomAction(
 }
 
 export async function adduser(roomId: string, user: string) {
+  const normalizedUser = user.trim();
+  if (!normalizedUser) return;
+
   const roomRef = ref(db, `rooms/${roomId}`);
   try {
-    const snapshot = await get(roomRef);
-    if (snapshot.exists()) {
-      const data = snapshot.val();
-      const users = data.Users || [];
-      if (!users.includes(user)) {
-        users.push(user);
-        await update(roomRef, { Users: users });
+    await runTransaction(roomRef, (currentData: unknown) => {
+      if (typeof currentData !== "object" || currentData === null) {
+        return;
       }
-    }
+
+      const currentRoom = currentData as Record<string, unknown>;
+      const users = Array.isArray(currentRoom.Users)
+        ? currentRoom.Users.filter(
+            (existingUser): existingUser is string =>
+              typeof existingUser === "string",
+          )
+        : [];
+      if (users.includes(normalizedUser)) return currentRoom;
+
+      return {
+        ...currentRoom,
+        Users: [...users, normalizedUser],
+      };
+    });
   } catch (error) {
     console.error("Failed to add user to room:", error);
     throw error;
@@ -60,69 +85,19 @@ export async function adduser(roomId: string, user: string) {
 export async function removeUser(roomId: string, user: string) {
   const roomRef = ref(db, `rooms/${roomId}`);
   try {
-    await runTransaction(roomRef, (currentData) => {
-      if (currentData) {
-        const users = currentData.Users || [];
-        currentData.Users = users.filter((e: string) => e !== user);
+    await runTransaction(roomRef, (currentData: unknown) => {
+      if (typeof currentData === "object" && currentData !== null) {
+        const currentRoom = currentData as Record<string, unknown>;
+        const users = Array.isArray(currentRoom.Users) ? currentRoom.Users : [];
+        return {
+          ...currentRoom,
+          Users: users.filter((existingUser) => existingUser !== user),
+        };
       }
       return currentData;
     });
   } catch (error) {
     console.error("Failed to remove user securely:", error);
-    throw error;
-  }
-}
-
-// Single atomic update for Play/Pause + Timestamp together
-export async function syncPlayerState(
-  roomId: string,
-  isPlaying: boolean,
-  currentTime?: number,
-) {
-  const roomRef = ref(db, `rooms/${roomId}`);
-  try {
-    const payload: Record<string, any> = {
-      isPlaying,
-      lastUpdated: Date.now(),
-    };
-    if (typeof currentTime === "number") {
-      payload.timestamp = currentTime;
-    }
-    await update(roomRef, payload);
-  } catch (error) {
-    console.error("Failed to sync player state:", error);
-  }
-}
-
-export async function updateIspalying(roomId: string, isPlaying: boolean) {
-  const roomRef = ref(db, `rooms/${roomId}`);
-  try {
-    await update(roomRef, { isPlaying, lastUpdated: Date.now() });
-  } catch (error) {
-    console.error("Failed to update isPlaying:", error);
-  }
-}
-
-export async function updateTimeStamp(roomId: string, currentTime: number) {
-  const roomRef = ref(db, `rooms/${roomId}`);
-  try {
-    await update(roomRef, { timestamp: currentTime, lastUpdated: Date.now() });
-  } catch (error) {
-    console.error("Failed to update timestamp:", error);
-  }
-}
-
-export async function UpdatePlay(roomId: string, ytId: string) {
-  const roomRef = ref(db, `rooms/${roomId}`);
-  try {
-    await update(roomRef, {
-      videoId: ytId,
-      isPlaying: true,
-      timestamp: 0,
-      lastUpdated: Date.now(),
-    });
-  } catch (error) {
-    console.error("Failed to update video:", error);
     throw error;
   }
 }

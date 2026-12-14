@@ -4,82 +4,100 @@ import Contorls from "../components/Contorls";
 import YouTubePlayer from "@/app/components/YoutubePlayer";
 import useRealtimeData from "@/app/Actions/RealtimedataAction";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { adduser, removeUser, updateIspalying } from "../Actions/RoomAction";
+import { useEffect, useSyncExternalStore } from "react";
+import { adduser } from "../Actions/RoomAction";
+import { getPlaybackClientId } from "../Actions/PlayerSyncClient";
+import { registerRoomPresence } from "../Actions/RoomPresenceClient";
 import Exitbtn from "@/app/components/ClientComs/Exitbtn";
 import UserCounter from "./../components/ClientComs/UserCounter";
 import { ToastContainer, Zoom, toast } from "react-toastify";
+
+function subscribeToMount() {
+  return () => {};
+}
+
+function getClientMountSnapshot() {
+  return true;
+}
+
+function getServerMountSnapshot() {
+  return false;
+}
+
 export default function Rompage({ roomid }: { roomid: string }) {
   const router = useRouter();
-  if (/[A-Z]/.test(roomid)) {
-    router.push(`/${roomid.toLocaleLowerCase()}`);
-  }
-  const { dataObject, loading } = useRealtimeData(roomid);
+  const {
+    dataObject,
+    loading,
+    serverTimeOffsetMs,
+    serverTimeOffsetReady,
+  } = useRealtimeData(roomid);
 
-  // Track client hydration state to prevent HTML mismatch errors
-  const [isMounted, setIsMounted] = useState(false);
-
-  // Setup refs for persistent effects
-  const hasAddedRef = useRef(false);
-  const unmountTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const isMounted = useSyncExternalStore(
+    subscribeToMount,
+    getClientMountSnapshot,
+    getServerMountSnapshot,
+  );
 
   useEffect(() => {
-    setIsMounted(true);
+    if (/[A-Z]/.test(roomid)) {
+      router.push(`/${roomid.toLocaleLowerCase()}`);
+    }
+  }, [roomid, router]);
 
-    // Securely initialize localStorage only on the client
+  const hasRoom = dataObject !== null;
+
+  useEffect(() => {
+    if (!isMounted || loading || !hasRoom) return;
+
     let user = localStorage.getItem("user");
-    if (!user || !localStorage.getItem("roomid")) {
-      user = "user" + Math.floor(Math.random() * 1000);
-      localStorage.setItem("roomid", roomid);
+    if (!user) {
+      user = `user${Math.floor(Math.random() * 1000)}`;
       localStorage.setItem("user", user);
+      window.dispatchEvent(new Event("vibesync:user-updated"));
     }
+    localStorage.setItem("roomid", roomid);
 
-    const addtheuser = () => {
-      adduser(roomid, user);
-    };
+    void adduser(roomid, user).catch((error: unknown) => {
+      console.error("Failed to add room member:", error);
+    });
 
-    const removetheuser = () => {
-      removeUser(roomid, user);
-    };
+    return registerRoomPresence(roomid, getPlaybackClientId(), user);
+  }, [hasRoom, isMounted, loading, roomid]);
 
-    // Strict Mode / Re-mount Protection logic
-    if (unmountTimeoutRef.current) {
-      clearTimeout(unmountTimeoutRef.current);
+  useEffect(() => {
+    if (!isMounted || loading || hasRoom) return;
+    if (localStorage.getItem("roomid") === roomid) {
+      localStorage.removeItem("roomid");
     }
-
-    if (!hasAddedRef.current) {
-      addtheuser();
-      hasAddedRef.current = true;
-    }
-
-    const handleTabClose = () => {
-      removetheuser();
-    };
-
-    window.addEventListener("beforeunload", handleTabClose);
-    window.addEventListener("pagehide", handleTabClose);
-
-    return () => {
-      window.removeEventListener("beforeunload", handleTabClose);
-      window.removeEventListener("pagehide", handleTabClose); // Fixed bug: was addEventListener in your cleanup
-
-      unmountTimeoutRef.current = setTimeout(() => {
-        removetheuser();
-        hasAddedRef.current = false;
-      }, 50);
-    };
-  }, [roomid]);
+  }, [hasRoom, isMounted, loading, roomid]);
 
   if (!isMounted || loading) return (
     <div className="grid min-h-screen w-full place-items-center bg-[#080C14] text-sm tracking-[0.2em] text-slate-400">
       SYNCING
     </div>
   );
-  if (!dataObject) {
-    localStorage.clear();
-    return null;
-  }
-  const usercount = Array.isArray(dataObject.Users) ? dataObject.Users.length : 0;
+  if (!dataObject) return null;
+  const presence = dataObject.presence;
+  const usercount =
+    typeof presence === "object" && presence !== null && !Array.isArray(presence)
+      ? Object.keys(presence).length
+      : Array.isArray(dataObject.Users)
+        ? dataObject.Users.length
+        : 0;
+  const videoId =
+    typeof dataObject.videoId === "string" ? dataObject.videoId : "";
+  const timestamp =
+    typeof dataObject.timestamp === "number" ? dataObject.timestamp : 0;
+  const lastUpdated =
+    typeof dataObject.lastUpdated === "number" ? dataObject.lastUpdated : 0;
+  const version =
+    typeof dataObject.version === "number" &&
+    Number.isSafeInteger(dataObject.version)
+      ? dataObject.version
+      : 1;
+  const updatedBy =
+    typeof dataObject.updatedBy === "string" ? dataObject.updatedBy : "init";
   return (
     <div className="relative flex min-h-screen w-full flex-col bg-[#080C14] text-white lg:h-screen lg:overflow-hidden">
       <div
@@ -139,9 +157,14 @@ export default function Rompage({ roomid }: { roomid: string }) {
         <section className="relative flex h-full min-h-[240px] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B101B] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.07),0_24px_64px_-12px_rgba(0,0,0,0.85)] sm:min-h-[360px]">
           <YouTubePlayer
             roomid={roomid}
-            videoId={dataObject.videoId}
-            startTime={dataObject.timestamp}
-            isPlaying={dataObject.isPlaying}
+            videoId={videoId}
+            timestamp={timestamp}
+            isPlaying={dataObject.isPlaying === true}
+            lastUpdated={lastUpdated}
+            version={version}
+            updatedBy={updatedBy}
+            serverTimeOffsetMs={serverTimeOffsetMs}
+            serverTimeOffsetReady={serverTimeOffsetReady}
           />
         </section>
         <aside className="min-h-0">

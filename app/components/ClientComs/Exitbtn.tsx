@@ -6,7 +6,6 @@ export default function Exitbtn() {
 
   const handleExit = () => {
     localStorage.removeItem("roomid");
-    localStorage.clear();
     router.replace("/login");
   };
 

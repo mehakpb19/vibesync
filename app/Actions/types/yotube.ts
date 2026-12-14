@@ -1,23 +1,27 @@
-// types/youtube.ts
+export interface YouTubeThumbnail {
+  url: string;
+  width?: number;
+  height?: number;
+}
+
 export interface YouTubeVideoItem {
   id: string;
-  type: 'video';
+  type: "video";
   title: string;
   thumbnail: {
-    url: string;
-    width: number;
-    height: number;
-  }[];
-  channelTitle: string;
-  shortBylineText: string;
-  length: {
-    accessibility: { accessibilityData: { label: string } };
-    simpleText: string;
+    thumbnails: YouTubeThumbnail[];
   };
-  isLive: boolean;
+  shortBylineText: {
+    runs: { text: string }[];
+  };
+}
+
+export interface YouTubePageToken {
+  nextPageToken: string | null;
+  nextPageContext: Record<string, unknown>;
 }
 
 export interface YouTubeSearchResponse {
   items: YouTubeVideoItem[];
-  nextPage: any;
+  nextPage: YouTubePageToken | null;
 }

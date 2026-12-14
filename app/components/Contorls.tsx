@@ -37,8 +37,17 @@ export default function Contorls({roomId}:{roomId:string}) {
         ))}
       </div>
 
-      <div className="min-h-0 grow">
-        {tab === "Search" ? <YtSearch roomId={roomId} /> : <Chat roomId={roomId} />}
+      <div
+        aria-hidden={tab !== "Search"}
+        className={tab === "Search" ? "min-h-0 grow" : "hidden"}
+      >
+        <YtSearch roomId={roomId} />
+      </div>
+      <div
+        aria-hidden={tab !== "Chat"}
+        className={tab === "Chat" ? "min-h-0 grow" : "hidden"}
+      >
+        <Chat roomId={roomId} />
       </div>
     </div>
   );

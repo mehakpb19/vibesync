@@ -3,22 +3,22 @@
 import searchYouTube, {
   NextpagesearchYouTube,
 } from "@/app/Actions/SearchAction";
-import { useEffect, useState, UIEvent } from "react";
-import { UpdatePlay } from "@/app/Actions/RoomAction";
+import { useEffect, useState } from "react";
+import type { UIEvent } from "react";
+import Image from "next/image";
+import { updateVideoPlayback } from "@/app/Actions/PlayerSyncClient";
+import type {
+  YouTubeSearchResponse,
+  YouTubeVideoItem,
+} from "@/app/Actions/types/yotube";
 import useDebounce from "@/app/hooks/UseDebouncing";
 
 export default function YtSearch({ roomId }: { roomId: string }) {
-
-
-
-
   const [input, setInput] = useState("");
-  const [result, setResult] = useState<any>([]);
-  const [res, setRes] = useState<any>({});
+  const [result, setResult] = useState<YouTubeVideoItem[]>([]);
+  const [res, setRes] = useState<YouTubeSearchResponse | null>(null);
   const [isloading, setIsloading] = useState(false);
   const debouncedSearchTerm = useDebounce(input, 500);
-
-
 
   const handleScroll = async (e: UIEvent<HTMLDivElement>) => {
     const target = e.currentTarget;
@@ -29,21 +29,24 @@ export default function YtSearch({ roomId }: { roomId: string }) {
       setIsloading(true);
       const newres = await NextpagesearchYouTube(res);
       setRes(newres);
-      setResult((prevItems:any):any => [...prevItems, ...(newres?.items || [])]);
+      setResult((prevItems) => [...prevItems, ...newres.items]);
       setIsloading(false);
     }
   };
 
   useEffect(() => {
+    if (!debouncedSearchTerm || debouncedSearchTerm !== input) return;
+
     const fnc = async () => {
       setIsloading(true);
-      const res = await searchYouTube(input);
-      setRes(res);
-      setResult(res.items);
+      const response = await searchYouTube(debouncedSearchTerm);
+      setRes(response);
+      setResult(response.items);
       setIsloading(false);
     };
-    if (debouncedSearchTerm) fnc();
-  }, [debouncedSearchTerm]);
+    void fnc();
+  }, [debouncedSearchTerm, input]);
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="shrink-0 p-3.5 pb-2">
@@ -71,18 +74,23 @@ export default function YtSearch({ roomId }: { roomId: string }) {
           className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3.5 pb-3.5 [&::-webkit-scrollbar]:w-1"
           onScroll={handleScroll}
         >
-          {result.map((e: any, i: any) => (
+          {result.map((e, i) => (
             <button
               type="button"
               onClick={() => {
-                UpdatePlay(roomId, e.id);
+                void updateVideoPlayback(roomId, e.id).catch((error: unknown) => {
+                  console.error("Failed to update video:", error);
+                });
               }}
               className="group flex w-full cursor-pointer items-center gap-3 rounded-xl border border-transparent bg-white/[0.02] p-2 text-left transition-all hover:border-white/[0.08] hover:bg-[#1B2436]/80"
-              key={i}
+              key={`${e.id}-${i}`}
             >
-              <img
+              <Image
                 loading="lazy"
                 src={e.thumbnail.thumbnails[0].url}
+                width={120}
+                height={68}
+                unoptimized
                 className="aspect-video w-24 shrink-0 rounded-lg bg-[#080C14] object-cover ring-1 ring-white/10"
                 alt=""
               />
