@@ -135,7 +135,7 @@ export default function PersonalYouTubePlayer({
       height: "100%",
       width: "100%",
       playerVars: {
-        autoplay: 0,
+        autoplay: isPlaying ? 1 : 0,
         controls: 1,
         rel: 0,
         modestbranding: 1,
@@ -145,7 +145,7 @@ export default function PersonalYouTubePlayer({
         playsinline: 1,
       },
     }),
-    [],
+    [isPlaying],
   );
 
   const cancelQueuedLocalIntent = useCallback(() => {
@@ -398,6 +398,19 @@ export default function PersonalYouTubePlayer({
       if (updatedBy === getPlaybackClientId()) {
         roomPlayingRef.current = isPlaying;
         const currentTime = player.getCurrentTime() || 0;
+        const needsSeek = Math.abs(currentTime - targetTime) > 0.6;
+        if (isPlaying) {
+          if (needsSeek) {
+            player.seekTo(targetTime, true);
+          }
+          if (
+            state !== PLAYER_STATES.PLAYING &&
+            state !== PLAYER_STATES.BUFFERING
+          ) {
+            player.playVideo();
+          }
+          scheduleAutoplayCheck();
+        }
         const reachedExpectedState = isPlaying
           ? state === PLAYER_STATES.PLAYING
           : state === PLAYER_STATES.PAUSED ||
